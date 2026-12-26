@@ -150,10 +150,12 @@ export function mountBackdrop(canvas: HTMLCanvasElement): (() => void) | null {
     vertex,
     fragment,
     uniforms: {
-      uTime: { value: 0 },
+      // Reduced motion gets a single fully-lit frame: the colours are still
+      // there, nothing moves.
+      uTime: { value: reduced ? 12 : 0 },
       uResolution: { value: new Vec2(1, 1) },
       uMouse: { value: new Vec2(0, 0) },
-      uIntensity: { value: 0 },
+      uIntensity: { value: reduced ? 1 : 0 },
     },
   });
 
@@ -162,6 +164,9 @@ export function mountBackdrop(canvas: HTMLCanvasElement): (() => void) | null {
   const resize = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     program.uniforms.uResolution.value.set(gl.canvas.width, gl.canvas.height);
+    // Resizing clears the canvas. The animation loop repaints on its own, but
+    // the static reduced-motion frame has to be drawn again.
+    if (reduced) renderer.render({ scene: mesh });
   };
   resize();
   window.addEventListener('resize', resize, { passive: true });
@@ -183,7 +188,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): (() => void) | null {
   window.addEventListener('pointermove', onPointerMove, { passive: true });
 
   let frame = 0;
-  let running = true;
+  let running = !reduced;
   const start = performance.now();
 
   const render = (now: number) => {
@@ -201,16 +206,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): (() => void) | null {
     renderer.render({ scene: mesh });
   };
 
-  if (reduced) {
-    // Draw a single fully-lit frame and stop: the colours are still there,
-    // nothing moves.
-    program.uniforms.uTime.value = 12;
-    program.uniforms.uIntensity.value = 1;
-    renderer.render({ scene: mesh });
-    running = false;
-  } else {
-    frame = requestAnimationFrame(render);
-  }
+  if (running) frame = requestAnimationFrame(render);
 
   // Don't burn GPU on a tab nobody is looking at.
   const onVisibility = () => {

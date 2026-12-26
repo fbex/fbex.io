@@ -55,8 +55,8 @@ The backdrop is one full-screen triangle running a domain-warped fBm noise
 shader, defined in [`src/lib/backdrop.ts`](src/lib/backdrop.ts). It has three
 fallbacks. Without WebGL, the canvas stays empty and the CSS radial gradient
 behind it shows through. Under `prefers-reduced-motion`, the shader draws one
-static frame and the animation loop stops. While the tab is hidden, rendering
-pauses.
+static frame, redrawn only when the window is resized. While the tab is hidden,
+rendering pauses.
 
 ## Conventions
 
