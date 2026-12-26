@@ -24,6 +24,7 @@ npm install
 npm run dev         # http://localhost:4321
 npm run build       # astro check, then astro build  ->  dist/
 npm run preview     # serve the built site
+npm test            # build, then run the Playwright tests against dist/
 npm run gen:images  # rebuild public/og.png and public/apple-touch-icon.png
 ```
 
@@ -57,6 +58,19 @@ fallbacks. Without WebGL, the canvas stays empty and the CSS radial gradient
 behind it shows through. Under `prefers-reduced-motion`, the shader draws one
 static frame, redrawn only when the window is resized. While the tab is hidden,
 rendering pauses.
+
+## Tests
+
+The [Playwright](https://playwright.dev) tests in [`tests/`](tests) run
+against the built site in Chromium. They cover the intro, the metadata, the
+layout, accessibility, and each fallback: no JavaScript, no WebGL, blocked
+scripts, and reduced motion. CI runs them on every pull request.
+
+Install the browser once, and again after a Playwright update:
+
+```bash
+npx playwright install chromium
+```
 
 ## Conventions
 
